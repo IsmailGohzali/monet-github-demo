@@ -3,7 +3,7 @@
 > **Read this file first before changing anything in the app.**
 > Update it at the end of every change: add a line to the Changelog, and update "Current state" and "Next steps" if they changed.
 
-_Last updated: 6 Nov 2026_
+_Last updated: 2 Dec 2026_
 
 ---
 
@@ -19,12 +19,12 @@ Agents never talk to the user or to each other directly. Everything goes through
 ## 2. Current state
 | Item | Status |
 |---|---|
-| Homepage (`index.html`) | **White SaaS landing page, live on `main`** (Vercel deploys from `main`, https://monet-github-demo.vercel.app). Includes light/dark mode, EN | ID in the menu, floating green "Get started", phone fixes and logo tiles (pushed 2 Nov 2026). |
+| Homepage (`index.html`) | **White SaaS landing page, live on `main`** (Vercel deploys from `main`, https://monet-github-demo.vercel.app). Includes light/dark mode, EN | ID in the menu, floating green "Get started", phone fixes and logo tiles (pushed 2 Nov 2026). All animation runs on Motion (merged 2 Dec 2026, PR #9). |
 | Old blue/navy site | Kept on branch **`monet-blue`** (not deployed as homepage). |
 | Coral prototype (`saas2/`) | Deleted on request. |
 | App prototype (`app/`) | **Backed up on GitHub branch `app-prototype`** (commit `0416e20`, 6 Nov 2026; not merged, not deployed). Switch to that branch to see or run it. Clickable front-end with demo data; no backend. See §5b. |
 | Real app (Monet v2) | **Step 1 built (7 Nov 2026)** in the private repo [monet-app](https://github.com/IsmailGohzali/monet-app) (its own `progress.md`): encrypted local vault, passkey/PIN/12-word unlock, add and list transactions, backup, PWA. **Live at https://monet-app.ismailgohzali.workers.dev** (Cloudflare Worker, deploys from `main` of `monet-app`). See §7 and §7b. |
-| Branches on GitHub | `main`, `monet-blue` (old blue site), `app-prototype` (prototype backup). |
+| Branches on GitHub | `main`, `monet-blue` (old blue site), `app-prototype` (prototype backup). Already merged, can be deleted: `app-links` (PR #7), `framer-motion` (PR #9). Old: `claude/fervent-galileo-1pq0jv` (first try at the Get Started links, replaced by PR #7). |
 | Planning docs in `docs/` | **v2 (6 Nov 2026):** PRD, TRD, AFD, DBD, BSD, IPD rewritten for Monet v2; DESIGN extended (§11 v2 screens); MONET-V2.md = decision record. Old v1 docs (Supabase plan) kept in `docs/v1/`. **Backed up in the private repo [monet-docs](https://github.com/IsmailGohzali/monet-docs)** (`docs/` is its own git repo; this repo still ignores it). |
 
 ## 3. Files in the repo
@@ -49,6 +49,15 @@ Agents never talk to the user or to each other directly. Everything goes through
 
 ## 5. Landing page (`index.html`): key facts
 **Sections:** floating menu (Features · How it works · Demo · FAQ · 🌙/☀️ light-dark · EN | ID; on phones the links open from a ☰ button) + floating "Get started" button (`.getfix`: bottom right on larger screens, bottom centre on phones) → hero + app mockup → scrolling bank/e-wallet logos → features (6 cards of different sizes) → how it works (agent diagram) → live chat demo → FAQ → dark sign-up section → footer.
+
+**Animation (Motion, the engine behind Framer Motion):** every animation goes through Motion; there are no CSS `@keyframes` or `transition` rules.
+- The page uses `motion` 14.12.0 (the framework-free build; Framer Motion itself needs React), bundled with esbuild and inlined as one script (about 77 KB, 28 KB compressed), followed by a small animation layer (`const MO = ...`). If Motion fails to load, `MO` falls back to a no-op and the page shows everything statically (`html.nomo`).
+- **Scroll reveals:** `.stg` = staggered children fade up one after another (menu, hero, section headings, feature cards, FAQ, prompts, sign-up, footer); `.rv` = a single block (the "How it works" diagram, the chat). Both fire once when scrolled into view and are hidden only when JS is on (`html.js`). Add `data-y="-10"` on a `.stg` to slide children down instead of up.
+- **Hover and press:** springs on buttons, cards, prompts, steps, menu links, language and theme buttons, logos; colour changes are tweened and their inline styles cleared afterwards, so theme and language switches never leave stale colours.
+- **Loops:** logo strip (pauses on hover), floating cards beside the mockup (wide screens only), pulsing floating "Get Started" (calm on hover), flowing dashes on the active line in "How it works", typing dots in the chat.
+- **State changes** (active step, active diagram node) go through `MO.morph`, which animates from the old computed style to the new one.
+- **Reduced motion:** content shows at once, no loops, no movement; hover changes are instant.
+- **Updating the library:** in a scratch folder run `npm i motion esbuild`, bundle `import { animate, inView, hover, press, stagger } from "motion"; window.Motion = { animate, inView, hover, press, stagger };` with `esbuild --bundle --minify --format=iife --target=es2020 --legal-comments=none`, then replace the bundle script in `index.html` and re-test.
 
 **Language switch (EN | ID):**
 - English text is in the HTML; each translatable element has `data-i="key"`.
@@ -175,5 +184,7 @@ Copied into the docs on 6 Nov 2026 (MONET-V2 §12–14 and PRD, TRD, AFD, DBD, B
 | 10 Nov 2026 | Landing page (local, not pushed): green sign-up buttons ("Sign up now", floating "Get started") now use dark ink text instead of white, contrast 2.2:1 → 8.1:1. Green kept. Checked computed colours in the browser. Impeccable detector also flags muted captions (#8A8FA8 on #F7F7FB, 3.0:1), not changed yet |
 | 10 Nov 2026 | Landing page (local, not pushed): fixed skipped heading levels (hero mockup greeting h3→h2, Bookkeeper/Analyst/Reminder h4→h3, CSS selectors updated; sizes unchanged, checked in browser). Detector: marquee ignored for `index.html` (documented logo strip, DESIGN.md §5). Left standing: nested-cards (may be the mockup itself), Inter font (not confirmed), gradient text and glow shadows (hero, owner's choice pending) |
 | 10 Nov 2026 | Landing page (local, not pushed): font changed from Inter (flagged as overused) to Figtree, loaded from Google Fonts (weights 400–800). Adds a third-party request to fonts.googleapis.com / fonts.gstatic.com. Checked in browser: font loads, no horizontal scroll. `docs/DESIGN.md` §2 still says Inter (update in `monet-docs`) |
+| 11 Nov 2026 | Landing page (branch `framer-motion`): all animation moved to Motion (scroll-triggered fades, staggered reveals, spring hover and press, tweened state changes); CSS keyframes and transitions removed. Tested at 1440 px and 390 px in light and dark, EN and ID, reduced motion and with JS off: no errors, nothing stuck hidden, no horizontal scroll |
 | 10 Nov 2026 | Landing page (local, not pushed): Figtree now self-hosted: one variable font file (Latin, 20 KB, weights 400–800) embedded as base64 in `index.html`, like the logos. Google Fonts link removed, so no third-party font requests. Checked in browser: font loaded, zero external font requests, no horizontal scroll. Page grows about 27 KB |
 | 6 Nov 2026 | `docs/` updated with the 6 Nov decisions and pushed to `monet-docs` (`ec8f957`): MONET-V2 §12–14; static export first (Workers from Phase 4, server accounts from Phase 5); BIP39 phrase; device PIN when no PRF; app lock 15 min + on close; recovery opt-out; free drive sync; manual prices in v1; domain by Phase 6. Location line in each doc now points to `monet-docs` |
+| 2 Dec 2026 | Motion animation merged to `main` via PR #9 (`framer-motion`); Vercel deploys it as the live homepage. Checked again before merging at 1440 px and 390 px, light/EN and dark/ID: Motion loads, all 44 reveal blocks end visible, no horizontal scroll, no console errors apart from the Vercel analytics script (only served on Vercel) |
