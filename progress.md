@@ -3,7 +3,7 @@
 > **Read this file first before changing anything in the app.**
 > Update it at the end of every change: add a line to the Changelog, and update "Current state" and "Next steps" if they changed.
 
-_Last updated: 2 Dec 2026_
+_Last updated: 30 Dec 2026_
 
 ---
 
@@ -188,3 +188,4 @@ Copied into the docs on 6 Nov 2026 (MONET-V2 §12–14 and PRD, TRD, AFD, DBD, B
 | 10 Nov 2026 | Landing page (local, not pushed): Figtree now self-hosted: one variable font file (Latin, 20 KB, weights 400–800) embedded as base64 in `index.html`, like the logos. Google Fonts link removed, so no third-party font requests. Checked in browser: font loaded, zero external font requests, no horizontal scroll. Page grows about 27 KB |
 | 6 Nov 2026 | `docs/` updated with the 6 Nov decisions and pushed to `monet-docs` (`ec8f957`): MONET-V2 §12–14; static export first (Workers from Phase 4, server accounts from Phase 5); BIP39 phrase; device PIN when no PRF; app lock 15 min + on close; recovery opt-out; free drive sync; manual prices in v1; domain by Phase 6. Location line in each doc now points to `monet-docs` |
 | 2 Dec 2026 | Motion animation merged to `main` via PR #9 (`framer-motion`); Vercel deploys it as the live homepage. Checked again before merging at 1440 px and 390 px, light/EN and dark/ID: Motion loads, all 44 reveal blocks end visible, no horizontal scroll, no console errors apart from the Vercel analytics script (only served on Vercel) |
+| 30 Dec 2026 | Branch `app-domain-link`: updated both "Get Started" buttons in `index.html` (floating `.getfix` and bottom CTA) to link to `https://app.monet.ai.id` instead of `https://monet-app.ismailgohzali.workers.dev` |
